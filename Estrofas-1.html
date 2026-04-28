@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Métrica Maestro Pro V3 - Análisis Literario Completo</title>
+    <style>
+        :root {
+            --primary: #2c3e50; --secondary: #34495e; --accent: #e67e22;
+            --correct: #27ae60; --partial: #f1c40f; --wrong: #e74c3c;
+            --bg: #f4f7f6; --card: #ffffff;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); margin: 0; display: flex; justify-content: center; padding: 20px; }
+        .container { width: 100%; max-width: 1000px; display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+        
+        .sidebar { background: var(--primary); color: white; padding: 20px; border-radius: 15px; height: fit-content; position: sticky; top: 20px; }
+        .score-box { text-align: center; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px; margin-bottom: 20px; }
+        .score-val { font-size: 2.5em; font-weight: bold; color: var(--accent); }
+        .rules-list { font-size: 0.85em; line-height: 1.4; opacity: 0.9; }
+
+        .main-card { background: var(--card); padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .poem-display { background: #fffaf0; padding: 25px; border-radius: 10px; border-left: 5px solid var(--accent); margin-bottom: 25px; text-align: center; }
+        .verse-line { font-family: 'Georgia', serif; font-size: 1.2em; margin: 8px 0; display: block; font-style: italic; }
+        
+        .grid-header { display: grid; grid-template-columns: 1fr 100px 100px; gap: 10px; font-weight: bold; margin-bottom: 10px; padding: 0 10px; color: var(--secondary); }
+        .verse-row { display: grid; grid-template-columns: 1fr 100px 100px; gap: 10px; margin-bottom: 8px; background: #f8f9fa; padding: 10px; border-radius: 8px; align-items: center; }
+        input { padding: 10px; border: 2px solid #ddd; border-radius: 6px; text-align: center; font-size: 1em; width: 80%; }
+
+        .global-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        select, .full-input { padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 1em; width: 100%; box-sizing: border-box; }
+
+        .btn-main { grid-column: span 2; background: var(--accent); color: white; border: none; padding: 15px; border-radius: 8px; font-size: 1.1em; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .btn-main:hover { background: #d35400; transform: translateY(-2px); }
+
+        #feedback { display: none; margin-top: 25px; padding: 20px; border-radius: 10px; }
+        .rhyme-high { background: #ffeaa7; color: #d35400; font-weight: bold; padding: 0 2px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <aside class="sidebar">
+        <div class="score-box">
+            <div>PUNTUACIÓN TOTAL</div>
+            <div class="score-val" id="total-score">0.0</div>
+            <div id="progress">Estrofa 1 de 11</div>
+        </div>
+        <div class="rules-list">
+            <strong>📋 REGLAS MÉTRICAS:</strong>
+            <ul>
+                <li><strong>Sinalefa:</strong> Une vocal final e inicial.</li>
+                <li><strong>Diptongo:</strong> Unión de vocales (Fuerte+Débil sin tilde).</li>
+                <li><strong>Hiato:</strong> Separación (Dos fuertes o Débil tónica).</li>
+                <li><strong>Acento Final:</strong> Aguda +1, Esdrújula -1.</li>
+                <li><strong>Arte:</strong> Mayor (9+) MAYÚSCULAS; Menor (hasta 8) minúsculas.</li>
+            </ul>
+        </div>
+    </aside>
+
+    <main class="main-card">
+        <div id="exercise-container"></div>
+        <div class="global-inputs">
+            <select id="rima-type">
+                <option value="">¿Tipo de rima?</option>
+                <option value="consonante">Consonante</option>
+                <option value="asonante">Asonante</option>
+            </select>
+            <input type="text" id="stanza-name" class="full-input" placeholder="Nombre de la estrofa...">
+            <button class="btn-main" id="btn-validate" onclick="validate()">Validar Análisis</button>
+        </div>
+        <div id="feedback"></div>
+    </main>
+</div>
+
+<script>
+    const DATASET = [
+        {
+            name: "Pareado", verses: ["La primavera ha venido", "Nadie sabe cómo ha sido"],
+            metrics: [8, 8], scheme: ["8a", "8a"], type: "consonante", rhyme: ["ido", "ido"],
+            explain: "Dos versos de la misma medida con rima consonante (aa)."
+        },
+        {
+            name: "Terceto", verses: ["Yo quiero ser llorando el hortelano", "de la tierra que ocupas y estercolas,", "compañero del alma, tan temprano."],
+            metrics: [11, 11, 11], scheme: ["11A", "11-", "11A"], type: "consonante", rhyme: ["ano", "olas", "ano"],
+            explain: "Tres versos de arte mayor (endecasílabos). El segundo queda suelto (-)."
+        },
+        {
+            name: "Copla", verses: ["Hasta que el pueblo las canta,", "las coplas, coplas no son;", "y cuando las canta el pueblo,", "ya nadie sabe el autor."],
+            metrics: [8, 8, 8, 8], scheme: ["8-", "8a", "8-", "8a"], type: "asonante", rhyme: ["son", "tor"],
+            explain: "Octosílabos con rima asonante en los pares (-a-a en 'son' y 'tor')."
+        },
+        {
+            name: "Redondilla", verses: ["Clamé al cielo y no me oyó", "y, pues sus puertas me cierra,", "de mis pasos en la tierra", "responda el cielo, y no yo."],
+            metrics: [8, 8, 8, 8], scheme: ["8a", "8b", "8b", "8a"], type: "consonante", rhyme: ["yó", "ierra", "ierra", "yo"],
+            explain: "Cuatro versos octosílabos con rima consonante abrazada (abba)."
+        },
+        {
+            name: "Cuarteta", verses: ["Ayer soñé que veía", "a Dios y que a Dios hablaba;", "y soñé que Dios me oía...", "Después soñé que soñaba."],
+            metrics: [8, 8, 8, 8], scheme: ["8a", "8b", "8a", "8b"], type: "consonante", rhyme: ["ía", "aba", "ía", "aba"],
+            explain: "Cuatro versos octosílabos con rima consonante cruzada (abab)."
+        },
+        {
+            name: "Cuarteto", verses: ["¿Qué tengo yo que mi amistad procuras?", "¿Qué interés se te sigue, Jesús mío,", "que a mi puerta cubierto de rocío,", "pasas las noches del invierno oscuras?"],
+            metrics: [11, 11, 11, 11], scheme: ["11A", "11B", "11B", "11A"], type: "consonante", rhyme: ["uras", "ío", "ío", "uras"],
+            explain: "Cuatro versos endecasílabos con rima consonante abrazada (ABBA)."
+        },
+        {
+            name: "Serventesio", verses: ["Tachia, los hombres sufren. No tenemos", "ni un pedazo de paz con que aplacarles;", "roto casi el navío y ya sin remos...", "¿Qué podemos hacer, qué luz alzarles?"],
+            metrics: [11, 11, 11, 11], scheme: ["11A", "11B", "11A", "11B"], type: "consonante", rhyme: ["emos", "arles", "emos", "arles"],
+            explain: "Cuatro versos de arte mayor con rima consonante cruzada (ABAB)."
+        },
+        {
+            name: "Lira", verses: ["¡Qué descansada vida", "la del que huye el mundanal ruido", "y sigue la escondida", "senda por donde han ido", "los pocos sabios que en el mundo han sido!"],
+            metrics: [7, 11, 7, 7, 11], scheme: ["7a", "11B", "7a", "7b", "11B"], type: "consonante", rhyme: ["ida", "ido", "ida", "ido", "ido"],
+            explain: "Combinación de heptasílabos y endecasílabos (7a 11B 7a 7b 11B)."
+        },
+        {
+            name: "Sextilla", verses: ["Sus fijos e su conpaña", "Dios, padre espiritual,", "de çeguedat atamaña", "guarde e de coyta atal;", "sus ganados e cabaña", "Sant'Antón guarde de mal."],
+            metrics: [8, 8, 8, 8, 8, 8], scheme: ["8a", "8b", "8a", "8b", "8a", "8b"], type: "consonante", rhyme: ["aña", "al", "aña", "al", "aña", "al"],
+            explain: "Seis versos de arte menor con rima consonante."
+        },
+        {
+            name: "Octava Real", verses: ["Chile, fértil provincia y señalada", "en la región antártica famosa,", "de remotas naciones respetada", "por fuerte, principal y poderosa;", "la gente que produce es tan granada,", "tan soberbia, gallarda y belicosa,", "que no ha sido por rey jamás regida", "ni a estranjero dominio sometida."],
+            metrics: [11, 11, 11, 11, 11, 11, 11, 11], scheme: ["11A", "11B", "11A", "11B", "11A", "11B", "11C", "11C"], type: "consonante", rhyme: ["ada", "osa", "ada", "osa", "ada", "osa", "ida", "ida"],
+            explain: "Ocho versos endecasílabos con rima ABABABCC."
+        },
+        {
+            name: "Soneto", verses: ["Detente, sombra de mi bien esquivo,", "imagen del hechizo que más quiero,", "bella ilusión por quien alegre muero,", "dulce ficción por quien penosa vivo.", "Si el imán de tus gracias, atractivo,", "sirve mi pecho de obediente acero,", "¿para qué me enamoras lisonjero", "si has de burlarme luego fugitivo?"],
+            metrics: [11, 11, 11, 11, 11, 11, 11, 11], scheme: ["11A", "11B", "11B", "11A", "11A", "11B", "11B", "11A"], type: "consonante", rhyme: ["ivo", "ero", "ero", "ivo", "ivo", "ero", "ero", "ivo"],
+            explain: "Estructura de 14 versos endecasílabos."
+        }
+    ];
+
+    let current = 0;
+    let totalScore = 0;
+
+    function loadExercise() {
+        const ex = DATASET[current];
+        const container = document.getElementById('exercise-container');
+        document.getElementById('progress').innerText = `Estrofa ${current + 1} de ${DATASET.length}`;
+        
+        let html = `<div class="poem-display">`;
+        ex.verses.forEach(v => html += `<span class="verse-line">${v}</span>`);
+        html += `</div><div class="grid-header"><span>Verso</span><span>Sílabas</span><span>Esquema</span></div>`;
+        
+        ex.verses.forEach((v, i) => {
+            html += `<div class="verse-row">
+                <div style="font-size:0.85em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${v}</div>
+                <input type="number" class="in-syll" placeholder="0">
+                <input type="text" class="in-scheme" placeholder="8a">
+            </div>`;
+        });
+        container.innerHTML = html;
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('rima-type').value = "";
+        document.getElementById('stanza-name').value = "";
+    }
+
+    function validate() {
+        const ex = DATASET[current];
+        const inSyll = document.querySelectorAll('.in-syll');
+        const inScheme = document.querySelectorAll('.in-scheme');
+        const rType = document.getElementById('rima-type').value;
+        const sName = document.getElementById('stanza-name').value.trim().toLowerCase();
+
+        let points = 0;
+        let totalPossible = (ex.verses.length * 2) + 2;
+
+        inSyll.forEach((input, i) => { if(parseInt(input.value) === ex.metrics[i]) points++; });
+        inScheme.forEach((input, i) => { if(input.value.trim() === ex.scheme[i]) points++; });
+        if(rType === ex.type) points++;
+        if(sName === ex.name.toLowerCase()) points++;
+
+        let ratio = points / totalPossible;
+        totalScore += ratio * 10;
+        document.getElementById('total-score').innerText = totalScore.toFixed(1);
+
+        const fb = document.getElementById('feedback');
+        fb.style.display = 'block';
+        fb.style.background = ratio === 1 ? "#e8f5e9" : ratio > 0 ? "#fffde7" : "#ffebee";
+        
+        let solution = `<strong>${ratio === 1 ? "🌟 ¡PERFECTO!" : "⚖️ RESULTADO"} (${points}/${totalPossible})</strong><br><br>`;
+        ex.verses.forEach((v, i) => {
+            solution += `V${i+1}: ${v.replace(ex.rhyme[i], `<span class="rhyme-high">${ex.rhyme[i]}</span>`)} (${ex.metrics[i]}${ex.scheme[i].replace(/[0-9]/g, '')})<br>`;
+        });
+        solution += `<br><strong>Estrofa:</strong> ${ex.name} | <strong>Rima:</strong> ${ex.type.toUpperCase()}<br>`;
+        solution += `<em>${ex.explain}</em><br>`;
+        solution += `<button class="btn-main" onclick="next()" style="background:var(--primary); margin-top:15px;">Siguiente Estrofa</button>`;
+        
+        fb.innerHTML = solution;
+    }
+
+    function next() {
+        current = (current + 1) % DATASET.length;
+        loadExercise();
+    }
+
+    loadExercise();
+</script>
+
+</body>
+</html>

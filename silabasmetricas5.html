@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Metric Master Pro: 25 Desafíos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --success: #00b894;
+            --error: #ff7675;
+            --warning: #fdcb6e;
+            --dark: #2d3436;
+            --light: #dfe6e9;
+            --accent: #9b59b6;
+        }
+
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%); 
+            min-height: 100vh; margin: 0; display: flex; align-items: center; justify-content: center;
+        }
+
+        .container { 
+            width: 95%; max-width: 850px; background: white; padding: 40px; border-radius: 25px; 
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3); 
+        }
+
+        .header-game { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+
+        .score-badge { background: var(--primary); color: white; padding: 10px 20px; border-radius: 50px; font-weight: bold; font-size: 1.3rem; }
+
+        .exercise-box { 
+            background: #fdfbff; padding: 40px; border-radius: 20px; border: 3px solid var(--secondary); 
+            margin: 25px 0; text-align: center;
+        }
+
+        .verso { font-size: 2.2rem; font-weight: 800; color: var(--dark); margin-bottom: 30px; line-height: 1.4; font-style: italic; }
+
+        input[type="number"] { 
+            width: 100px; padding: 15px; font-size: 1.8rem; border-radius: 15px; 
+            border: 3px solid var(--light); text-align: center; transition: all 0.3s ease;
+        }
+        input[type="number"]:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 15px rgba(108, 92, 231, 0.2); }
+
+        button { padding: 15px 30px; font-size: 1.2rem; font-weight: bold; cursor: pointer; border: none; border-radius: 15px; transition: 0.2s; }
+        .btn-check { background-color: var(--success); color: white; margin-left: 15px; }
+        .btn-next { background-color: var(--primary); color: white; display: none; width: 100%; margin-top: 25px; font-size: 1.4rem; }
+
+        .solution { 
+            margin-top: 25px; padding: 25px; border-radius: 20px; display: none; 
+            border: 2px solid var(--primary); background: #fff; animation: slideUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        .syllable-breakdown { font-size: 1.8rem; margin: 20px 0; font-weight: bold; color: var(--dark); letter-spacing: 2px; }
+        
+        .highlight-diptongo { color: #27ae60; text-decoration: underline; text-decoration-thickness: 4px; }
+        .highlight-hiato { color: #e74c3c; border-bottom: 5px solid #e74c3c; }
+        .highlight-sinalefa { background-color: #f1c40f; padding: 3px 8px; border-radius: 8px; }
+        .highlight-esdrujula { color: var(--accent); font-style: italic; border-bottom: 5px solid var(--accent); }
+        .highlight-aguda { color: var(--primary); text-transform: uppercase; font-weight: 900; }
+
+        .verso-tag { 
+            display: inline-block; padding: 8px 18px; border-radius: 8px; 
+            font-weight: bold; margin-bottom: 15px; font-size: 1rem; margin-right: 10px;
+        }
+        .tag-menor { background: #e1f5fe; color: #0288d1; border: 1px solid #0288d1; }
+        .tag-mayor { background: #fff3e0; color: #f57c00; border: 1px solid #f57c00; }
+
+        .legend { 
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; font-size: 0.9rem; 
+            background: #f8f9fa; padding: 20px; border-radius: 15px; margin: 20px 0;
+        }
+
+        .progress-bar { width: 100%; height: 12px; background: #eee; border-radius: 10px; margin-bottom: 25px; overflow: hidden; }
+        #progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); width: 0%; transition: width 0.5s ease; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-game">
+        <div id="progress-text" style="font-weight: 800; color: var(--primary);">Verso 1 de 25</div>
+        <div class="score-badge">PUNTOS: <span id="score">0</span></div>
+    </div>
+    <div class="progress-bar"><div id="progress-fill"></div></div>
+    
+    <div id="game-content">
+        <h1 style="text-align: center; color: var(--dark); margin-top: 0; font-size: 2.5rem;">Cacería <span style="color: var(--primary);">Métrica</span></h1>
+        
+        <div class="exercise-box">
+            <p id="verso-display" class="verso"></p>
+            <div class="input-area">
+                <input type="number" id="user-count" placeholder="?" autofocus>
+                <button class="btn-check" id="btn-check" onclick="checkAnswer()">¡COMPROBAR!</button>
+            </div>
+        </div>
+
+        <div id="solution-area" class="solution">
+            <p id="result-msg" style="font-size: 1.4rem; font-weight: bold; margin-bottom: 10px;"></p>
+            <div id="tipo-verso-display"></div>
+            <div id="visual-analysis" class="syllable-breakdown"></div>
+            
+            <div class="legend">
+                <span><b class="highlight-sinalefa">Sinalefa</b> (Unión)</span>
+                <span><b class="highlight-diptongo">Diptongo</b></span>
+                <span><b class="highlight-hiato">Hiato</b></span>
+                <span><b class="highlight-esdrujula">Esdrújula</b> / <b class="highlight-aguda">Aguda</b></span>
+            </div>
+            
+            <p id="explanation" style="font-size: 1rem; color: #2d3436; background: #f0f4f8; padding: 20px; border-radius: 12px; line-height: 1.5; border-left: 5px solid var(--primary);"></p>
+            <button class="btn-next" id="next-btn" onclick="nextExercise()">SIGUIENTE DESAFÍO →</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ejercicios = [
+        {
+            verso: "La primavera ha venido",
+            silabas: 8,
+            nombre: "Octosílabo",
+            arte: "Arte Menor",
+            analisis: "La - pri - ma - ve - <span class='highlight-sinalefa'>ra_ha</span> - ve - ni - do",
+            explicacion: "8 sílabas. Sinalefa en 'ra-ha' (hache muda). Palabra final llana."
+        },
+        {
+            verso: "Nadie sabe cómo ha sido",
+            silabas: 8,
+            nombre: "Octosílabo",
+            arte: "Arte Menor",
+            analisis: "Na - <span class='highlight-diptongo'>die</span> - sa - be - có - <span class='highlight-sinalefa'>mo_ha</span> - si - do",
+            explicacion: "8 sílabas. Diptongo en 'die'. Sinalefa en 'mo-ha'."
+        },
+        {
+            verso: "Cuentan de un sabio que un día",
+            silabas: 8,
+            nombre: "Octosílabo",
+            arte: "Arte Menor",
+            analisis: "<span class='highlight-diptongo'>Cuen</span> - tan - <span class='highlight-sinalefa'>de_un</span> - sa - <span class='highlight-diptongo'>bio</span> - <span class='highlight-sinalefa'>que_un</span> - <span class='highlight-hiato'>dí - a</span>",
+            explicacion: "8 sílabas. Dos sinalefas. Hiato en 'día' por tilde en vocal cerrada."
+        },
+        {
+            verso: "morir.",
+            silabas: 3,
+            nombre: "Trisílabo",
+            arte: "Arte Menor",
+            analisis: "mo - <span class='highlight-aguda'>rir</span> (+1)",
+            explicacion: "2 + 1 = 3 sílabas. Palabra final AGUDA suma una sílaba."
+        },
+        {
+            verso: "es necesario dormir",
+            silabas: 8,
+            nombre: "Octosílabo",
+            arte: "Arte Menor",
+            analisis: "es - ne - ce - sa - <span class='highlight-diptongo'>rio</span> - dor - <span class='highlight-aguda'>mir</span> (+1)",
+            explicacion: "7 + 1 = 8 sílabas. Aguda final 'dormir', suma una sílaba."
+        },
+        {
+            verso: "que tu madre no está en casa",
+            silabas: 8,
+            nombre: "Octosílabo",
+            arte: "Arte Menor",
+            analisis: "que - tu - ma - dre - <span class='highlight-sinalefa'>no_es</span> - <span class='highlight-sinalefa'>tá_en</span> - ca - sa",
+            explicacion: "8 sílabas. Dos sinalefas."
+        },
+        {
+            verso: "una almohadilla de olor",
+            silabas: 9,
+            nombre: "Eneasílabo",
+            arte: "Arte Mayor",
+            analisis: "u - <span class='highlight-sinalefa'>na_al</span> - mo - ha - di - lla - <span class='highlight-sinalefa'>de_o</span> - <span class='highlight-aguda'>lor</span> (+1)",
+            explicacion: "8 + 1 = 9 sílabas. Dos sinalefas. Aguda en 'olor', suma una sílaba."
+        },
+        {
+            verso: "ya nadie sabe el autor",
+            silabas: 8,
+            nombre: "Octosílabo",
+            arte: "Arte Menor",
+            analisis: "ya - na - <span class='highlight-diptongo'>die</span> - sa - <span class='highlight-sinalefa'>be_el</span> - <span class='highlight-diptongo'>au</span> - <span class='highlight-aguda'>tor</span> (+1)",
+            explicacion: "7 + 1 = 8 sílabas. Dos diptongos y una sinalefa. Aguda final suma una sílaba."
+        },
+        {
+            verso: "¡Qué humilde estaba la mar!",
+            silabas: 8,
+            nombre: "Octosílabo",
+            arte: "Arte Menor",
+            analisis: "¡<span class='highlight-sinalefa'>Qué_hu</span> - mil - <span class='highlight-sinalefa'>de_es</span> - ta - ba - la - <span class='highlight-aguda'>mar</span>! (+1)",
+            explicacion: "7 + 1 = 8 sílabas. Dos sinalefas y monosílaba final tónica (se considera palabra aguda), suma una sílaba."
+        },
+        {
+            verso: "no pensar, no sentir, no soñar...",
+            silabas: 10,
+            nombre: "Decasílabo",
+            arte: "Arte Mayor",
+            analisis: "no - pen - sar - no - sen - tir - no - so - <span class='highlight-aguda'>ñar</span> (+1)",
+            explicacion: "9 + 1 = 10 sílabas. Aguda final, suma una sílaba."
+        },
+        {
+            verso: "Hojas crujían con la música",
+            silabas: 9,
+            nombre: "Eneasílabo",
+            arte: "Arte Mayor",
+            analisis: "Ho - jas - cru - <span class='highlight-hiato'>jí - an</span> - con - la - <span class='highlight-esdrujula'>mú - si - ca</span> (-1)",
+            explicacion: "10 - 1 = 9 sílabas. Hiato en crujÍAn. Esdrújula final resta una sílaba."
+        },
+        {
+            verso: "temblores, fuegos oceánicos",
+            silabas: 9,
+            nombre: "Eneasílabo",
+            arte: "Arte Mayor",
+            analisis: "tem - blo - res - <span class='highlight-diptongo'>fue</span> - gos - o - c <span class='highlight-hiato'>e - á  <span class='highlight-esdrujula'>- ni - cos</span></span> (-1)",
+            explicacion: "10 - 1 = 9 sílabas. Hiato en 'e-á' (marcado en rojo). Palabra esdrújula resta -1."
+        },
+        {
+            verso: "Yo quiero ser llorando el hortelano",
+            silabas: 11,
+            nombre: "Endecasílabo",
+            arte: "Arte Mayor",
+            analisis: "Yo - <span class='highlight-diptongo'>quie</span> - ro - ser - llo - ran - <span class='highlight-sinalefa'>do_el</span> - hor - te - la - no",
+            explicacion: "11 sílabas. Diptongo 'quie'. Una sinalefa."
+        },
+        {
+            verso: "de la tierra que ocupas y estercolas",
+            silabas: 11,
+            nombre: "Endecasílabo",
+            arte: "Arte Mayor",
+            analisis: "de - la - <span class='highlight-diptongo'>tie</span> - rra - <span class='highlight-sinalefa'>que_o</span> - cu - pas - <span class='highlight-sinalefa'>y_es</span> - ter - co - las",
+            explicacion: "11 sílabas. Dos sinalefas. Un diptongo en 'tie'."
+        },
+        {
+            verso: "Llegaba por las tardes, al sol puesto",
+            silabas: 11,
+            nombre: "Endecasílabo",
+            arte: "Arte Mayor",
+            analisis: "Lle - ga - ba - por - las - tar - des - al - sol - <span class='highlight-diptongo'>pues</span> - to",
+            explicacion: "11 sílabas. Diptongo en 'pues'."
+        },
+        {
+            verso: "y sin decirle nada me sentaba a su lado",
+            silabas: 14,
+            nombre: "Alejandrino",
+            arte: "Arte Mayor",
+            analisis: "y - sin - de - cir - le - na - da - me - sen - ta - <span class='highlight-sinalefa'>ba_a</span> - su - la - do",
+            explicacion: "14 sílabas. Una Sinalefa."
+        },
+        {
+            verso: "porque junto a su pecho se esfumaba mi angustia",
+            silabas: 14,
+            nombre: "Alejandrino",
+            arte: "Arte Mayor",
+            analisis: "por - que - jun - <span class='highlight-sinalefa'>to_a</span> - su - pe - cho - <span class='highlight-sinalefa'>se_es</span> - fu - ma - ba - <span class='highlight-sinalefa'>mi_an</span> - gus - <span class='highlight-diptongo'>tia</span>",
+            explicacion: "14 sílabas. Tres sinalefas. Diptongo en 'tia'."
+        },
+        {
+            verso: "y también porque olía su ropa a sol y a lumbre",
+            silabas: 14,
+            nombre: "Alejandrino",
+            arte: "Arte Mayor",
+            analisis: "y - tam - bién - por - <span class='highlight-sinalefa'>que_o</span> - <span class='highlight-hiato'>lí - a</span> - su - ro - <span class='highlight-sinalefa'>pa_a</span> - sol - <span class='highlight-sinalefa'>y_a</span> - lum - bre",
+            explicacion: "14 sílabas. Tres sinalefas. Hiato en 'lí-a'."
+        },
+        {
+            verso: "a campo y a honradez.",
+            silabas: 7,
+            nombre: "Heptasílabo",
+            arte: "Arte Menor",
+            analisis: "a - cam - po - <span class='highlight-sinalefa'>y_a_hon</span> - ra - <span class='highlight-aguda'>dez</span> (+1)",
+            explicacion: "6 + 1 = 7 sílabas. Sinalefa encadenada de tres vocales (y_a_hon). Aguda final suma una sílaba."
+        },
+        {
+            verso: "yo me daba a pensar, a imaginármelo",
+            silabas: 11,
+            nombre: "Endecasílabo",
+            arte: "Arte Mayor",
+            analisis: "yo - me - da - <span class='highlight-sinalefa'>ba_a</span> - pen - sar - <span class='highlight-sinalefa'>a_i</span> - ma - gi - <span class='highlight-esdrujula'>nár - me - lo</span> (-1)",
+            explicacion: "12 - 1 = 11 sílabas. Dos sinalefas. Esdrújula final resta una sílaba."
+        },
+        {
+            verso: "esparciendo semilla entre los surcos",
+            silabas: 11,
+            nombre: "Endecasílabo",
+            arte: "Arte Mayor",
+            analisis: "es - par - <span class='highlight-diptongo'>cien</span> - do - se - mi - <span class='highlight-sinalefa'>lla_en</span> - tre - los - sur - cos",
+            explicacion: "11 sílabas. Un Diptongo y una Sinalefa."
+        },
+        {
+            verso: "que luego el sol, el agua y la paciencia",
+            silabas: 11,
+            nombre: "Endecasílabo",
+            arte: "Arte Mayor",
+            analisis: "que - <span class='highlight-diptongo'>lue</span> - <span class='highlight-sinalefa'>go_el</span> - sol - el - a - <span class='highlight-sinalefa'>gua_y</span> - la - pa - <span class='highlight-diptongo'>cien</span> - <span class='highlight-diptongo'>cia</span>",
+            explicacion: "11 sílabas. Dos sinalefas. Diptongos en 'lue', 'cien' y 'cia'."
+        }, // <--- CORRECCIÓN AQUÍ: Se ha cerrado correctamente el objeto
+        {
+            verso: "mudarían en verde y en espigas",
+            silabas: 11,
+            nombre: "Endecasílabo",
+            arte: "Arte Mayor",
+            analisis: "mu - da - <span class='highlight-hiato'>rí - an</span> - en - ver - <span class='highlight-sinalefa'>de_y</span> - en - es - pi - gas",
+            explicacion: "11 sílabas. Una sinalefa. Hiato en 'mudarían'."
+        },
+        {
+            verso: "detente, sombra de mi bien esquivo",
+            silabas: 11,
+            nombre: "Endecasílabo",
+            arte: "Arte Mayor",
+            analisis: "de - ten - te - som - bra - de - mi - <span class='highlight-diptongo'>bien</span> - es - qui - vo",
+            explicacion: "11 sílabas. Diptongo en 'bien'."
+        },
+        {
+            verso: "imagen del hechizo que más quiero",
+            silabas: 11,
+            nombre: "Endecasílabo",
+            arte: "Arte Mayor",
+            analisis: "i - ma - gen - del - he - chi - zo - que - más - <span class='highlight-diptongo'>quie</span> - ro",
+            explicacion: "11 sílabas. Diptongo en 'quie'."
+        }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            const solArea = document.getElementById('solution-area');
+            if (solArea.style.display === 'none') checkAnswer();
+            else if (currentIdx < ejercicios.length) nextExercise();
+        }
+    });
+
+    function loadExercise() {
+        const ex = ejercicios[currentIdx];
+        document.getElementById('verso-display').innerText = `"${ex.verso}"`;
+        document.getElementById('user-count').value = '';
+        document.getElementById('user-count').focus();
+        document.getElementById('solution-area').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('progress-text').innerText = `Verso ${currentIdx + 1} de ${ejercicios.length}`;
+        document.getElementById('progress-fill').style.width = `${((currentIdx + 1) / ejercicios.length) * 100}%`;
+    }
+
+    function checkAnswer() {
+        const input = document.getElementById('user-count');
+        const userVal = parseInt(input.value);
+        if (isNaN(userVal)) return;
+
+        const ex = ejercicios[currentIdx];
+        const solutionArea = document.getElementById('solution-area');
+        const resultMsg = document.getElementById('result-msg');
+        
+        solutionArea.style.display = 'block';
+        if (userVal === ex.silabas) {
+            score += 10;
+            resultMsg.innerHTML = "<span style='color: var(--success);'>¡EXCELENTE! +10 puntos</span>";
+        } else {
+            resultMsg.innerHTML = `<span style='color: var(--error);'>¡CASI! La respuesta es ${ex.silabas}.</span>`;
+        }
+        
+        const arteClass = ex.arte === "Arte Menor" ? "tag-menor" : "tag-mayor";
+        document.getElementById('tipo-verso-display').innerHTML = `<span class="verso-tag ${arteClass}">${ex.nombre}</span><span class="verso-tag ${arteClass}">${ex.arte}</span>`;
+        document.getElementById('score').innerText = score;
+        document.getElementById('visual-analysis').innerHTML = ex.analisis;
+        document.getElementById('explanation').innerHTML = `<strong>Análisis Técnico:</strong> ${ex.explicacion}`;
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function nextExercise() {
+        currentIdx++;
+        if (currentIdx < ejercicios.length) loadExercise();
+        else showFinalResult();
+    }
+
+    function showFinalResult() {
+        document.getElementById('game-content').innerHTML = `
+            <div style="text-align:center; padding: 40px;">
+                <h2 style="font-size: 2rem;">🏆 ENTRENAMIENTO FINALIZADO</h2>
+                <div style="font-size: 5rem; font-weight: 800; color: var(--primary); margin: 20px 0;">${score}</div>
+                <button onclick="location.reload()" style="background: var(--primary); color:white;">VOLVER A EMPEZAR</button>
+            </div>
+        `;
+    }
+
+    loadExercise();
+</script>
+</body>
+</html>
